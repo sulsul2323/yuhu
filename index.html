@@ -1,88 +1,173 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <title>Valentine?</title>
-  <style>
-    body {
-      margin: 0;
-      font-family: Arial, sans-serif;
-      background: #ffe6f0;
-      height: 100vh;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-    }
+<meta charset="UTF-8">
+<title>Valentine?</title>
+<style>
+  body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #ffe6f0;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+  }
 
-    .card {
-      background: white;
-      padding: 40px;
-      border-radius: 20px;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.1);
-      text-align: center;
-      position: relative;
-      width: 300px;
-      height: 220px;
-    }
+  .card {
+    background: white;
+    padding: 40px;
+    border-radius: 20px;
+    text-align: center;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+    z-index: 2;
+  }
 
-    h1 {
-      margin-bottom: 30px;
-    }
+  h1 {
+    margin-bottom: 10px;
+    min-height: 2.5em;
+  }
 
-    button {
-      font-size: 18px;
-      padding: 12px 24px;
-      border: none;
-      border-radius: 10px;
-      cursor: pointer;
-    }
+  .date {
+    font-size: 14px;
+    opacity: 0.6;
+    margin-bottom: 20px;
+  }
 
-    #yes {
-      background: #ff4d88;
-      color: white;
-      margin-right: 10px;
-    }
+  button {
+    font-size: 18px;
+    padding: 12px 24px;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    margin: 10px;
+    transition: transform 0.2s ease;
+  }
 
-    #no {
-      background: #ccc;
-      position: absolute;
-      left: 160px;
-      top: 130px;
-      transition: left 0.15s ease, top 0.15s ease;
-    }
-  </style>
+  #yes {
+    background: #ff4d88;
+    color: white;
+  }
+
+  #no {
+    background: #ccc;
+    position: absolute;
+  }
+
+  .heart {
+    position: absolute;
+    font-size: 24px;
+    animation: floatUp 2s linear forwards;
+    pointer-events: none;
+  }
+
+  @keyframes floatUp {
+    0% { opacity: 1; transform: translateY(0); }
+    100% { opacity: 0; transform: translateY(-150px); }
+  }
+</style>
 </head>
+
 <body>
 
-  <div class="card">
-    <h1>Will you be my Valentine? 💖</h1>
-    <button id="yes">YES</button>
-    <button id="no">NO</button>
-  </div>
+<div class="card" id="card">
+  <h1 id="text"></h1>
+  <div class="date" id="date"></div>
+  <button id="yes" onclick="yesClicked()">YES</button>
+  <button id="no">NO</button>
+</div>
 
-  <script>
-    const noBtn = document.getElementById("no");
-    const card = document.querySelector(".card");
+<!-- POP SOUND -->
+<audio id="popSound">
+  <source src="https://assets.mixkit.co/sfx/preview/mixkit-bubble-pop-up-alert-notification-2357.mp3" type="audio/mpeg">
+</audio>
 
-    noBtn.addEventListener("mouseover", () => {
-      const maxX = card.clientWidth - noBtn.offsetWidth;
-      const maxY = card.clientHeight - noBtn.offsetHeight;
+<script>
+const textEl = document.getElementById("text");
+const noBtn = document.getElementById("no");
+const yesBtn = document.getElementById("yes");
+const popSound = document.getElementById("popSound");
 
-      const x = Math.random() * maxX;
-      const y = Math.random() * maxY;
+let yesScale = 1;
 
-      noBtn.style.left = x + "px";
-      noBtn.style.top = y + "px";
-    });
+// AUTO VALENTINE DATE
+const valDate = new Date(new Date().getFullYear(), 1, 14);
+document.getElementById("date").textContent =
+  valDate.toLocaleDateString("en-US", { month: "long", day: "numeric" });
 
-    document.getElementById("yes").onclick = () => {
-      document.body.innerHTML = `
-        <h1 style="color:#ff4d88;font-family:Arial">
-          YAY 💕 See you on Valentine!
-        </h1>
-      `;
-    };
-  </script>
+// TYPEWRITER
+const message = "will u be my valentine";
+let i = 0;
+function typeText() {
+  if (i < message.length) {
+    textEl.textContent += message.charAt(i);
+    i++;
+    setTimeout(typeText, 70);
+  }
+}
+typeText();
+
+// NO RUNS + YES GROWS + TEXT CHANGE
+noBtn.addEventListener("mouseover", () => {
+  const x = Math.random() * (window.innerWidth - 80);
+  const y = Math.random() * (window.innerHeight - 40);
+  noBtn.style.left = x + "px";
+  noBtn.style.top = y + "px";
+
+  yesScale += 0.12;
+  yesBtn.style.transform = `scale(${yesScale})`;
+
+  if (yesScale > 1.6) yesBtn.textContent = "obviously";
+});
+
+// YES CLICK
+function yesClicked() {
+  if (navigator.vibrate) navigator.vibrate(80);
+
+  document.getElementById("card").innerHTML = `<h1 id="final"></h1>`;
+
+  typeWriterFinal("not surprised at all 😏");
+
+  for (let i = 0; i < 30; i++) {
+    spawnHeart(Math.random() * window.innerWidth, window.innerHeight);
+  }
+}
+
+// FINAL TYPEWRITER
+function typeWriterFinal(text) {
+  const el = document.getElementById("final");
+  let idx = 0;
+  function write() {
+    if (idx < text.length) {
+      el.textContent += text.charAt(idx);
+      idx++;
+      setTimeout(write, 80);
+    }
+  }
+  write();
+}
+
+// EASTER EGG CLICK
+document.body.addEventListener("click", (e) => {
+  spawnHeart(e.clientX, e.clientY);
+});
+
+// HEART SPAWN + POP
+function spawnHeart(x, y) {
+  const heart = document.createElement("div");
+  heart.className = "heart";
+  heart.textContent = "💘";
+  heart.style.left = x + "px";
+  heart.style.top = y + "px";
+  document.body.appendChild(heart);
+
+  popSound.currentTime = 0;
+  popSound.play();
+
+  setTimeout(() => heart.remove(), 2000);
+}
+</script>
 
 </body>
 </html>
